@@ -1,0 +1,7 @@
+:wx.new()
+cb = :wxClipboard.get()
+:wxClipboard.open(cb)
+obj = :wxTextDataObject.new()
+:wxClipboard.getData(cb, obj)
+IO.inspect(:wxTextDataObject.getText(obj))
+:wxClipboard.close(cb)

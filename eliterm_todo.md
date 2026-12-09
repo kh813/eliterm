@@ -270,6 +270,32 @@ Version 0.1 / 仕様書 v0.8 対応
   - [x] 未初期化状態（Cookieファイル未生成）で `cluster invite`/`token` を実行した際の警告・ガード処理の追加
   - [x] 複数 Docker コンテナによる E2E クラスター疎通テストスクリプト（`test_docker_cluster.sh`）の作成
 
+## Phase 11: マイグレーションの二段階分離 (migrate / transfer) による tmux 連携と安定化 (v0.1.27)
+
+### 11.1 CLI コマンドの分離と設計
+- [ ] `OptionParser` における `eliterm transfer` コマンドおよびオプションの追加
+- [ ] `eliterm migrate` と `eliterm transfer` の引数・ヘルプ記述の整備
+
+### 11.2 データ事前同期 (`migrate`) の実装
+- [ ] `Eliterm.ClusterManager.migrate_session/2` をデータ同期専用にリファクタリング（または新規 `migrate_data` 関数定義）
+- [ ] バックグラウンドでの非同期 rsync 転送処理の実装（セッション実行状態を維持）
+- [ ] 同期進捗のモニタリングおよび完了ステータスの管理
+
+### 11.3 実行環境移送 (`transfer`) の実装
+- [ ] `Eliterm.ClusterManager.transfer_session/2` の実装
+- [ ] **tmux 自動セーブフック**: 移送前に PTY プロセスに対して `tmux-resurrect` 保存スクリプトの実行を強制入力・監視するフック処理の実装
+- [ ] 保存完了の検知（`~/.tmux/resurrect/` への新規ダンプファイル出力確認）
+- [ ] 最終の差分 rsync 同期とチェックサム検証の高速実行
+- [ ] 元ノードのコンテナ停止、Horde 上でのセッションプロセスの停止
+- [ ] ターゲットノードでのコンテナ起動、およびスナップショット・`.restore.rc` 経由での `tmux-resurrect` 自動復元
+- [ ] クライアント接続（LiveView Endpoint/Channel）のターゲットノードへの動的リダイレクトおよび再アタッチ自動化
+
+### 11.4 検証とテストコード
+- [ ] 複数 Docker/Podman コンテナを用いた E2E テスト (`test_docker_cluster.sh`) の `transfer` コマンド対応アップデート
+- [ ] 疑似 PTY での tmux 自動セーブ・復元のモック/ユニットテストの追加
+- [ ] 自動マイグレーション機能（`SleepWatcher`）における `transfer` コマンドへの切り替え
+- [ ] 移行元（Docker）➔ 移行先（Podman）などの混在コンテナエンジン間での migrate/transfer 動作検証
+
 ---
 
 *eliterm_todo.md — Version 0.1*
